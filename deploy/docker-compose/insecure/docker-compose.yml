@@ -7,22 +7,43 @@ services:
     expose:
       - "6379"
 
+  # Public instance: open secret links, refuse creation.
   yopass:
     image: jhaals/yopass
     restart: always
-    ports:
-      - "${PUBLISHED_PORT:-127.0.0.1:1337}:1337"
     environment:
-      - DATABASE=redis
-      - REDIS=redis://valkey:6379/0
-      - PORT=1337
-    depends_on:
-      - valkey
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
+      PORT: "1337"
+      READ_ONLY: "true"
     networks:
       default: {}
       dokploy-network:
         aliases:
           - lucypulse-yopass-3371jo
+    depends_on:
+      - valkey
+    healthcheck:
+      test: ["CMD", "/yopass-server", "--health-check"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Staff instance: create secrets. Links point at the public site.
+  yopass-admin:
+    image: jhaals/yopass
+    restart: always
+    environment:
+      DATABASE: redis
+      REDIS: redis://valkey:6379/0
+      PORT: "1337"
+      PUBLIC_URL: https://l2share.lucypulse.com
+    networks:
+      - default
+      - dokploy-network
+    depends_on:
+      - valkey
     healthcheck:
       test: ["CMD", "/yopass-server", "--health-check"]
       interval: 30s
