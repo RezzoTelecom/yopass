@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   valkey:
     image: valkey/valkey:8-alpine
@@ -20,9 +18,18 @@ services:
       - PORT=1337
     depends_on:
       - valkey
+    networks:
+      default: {}
+      dokploy-network:
+        aliases:
+          - lucypulse-yopass-3371jo
     healthcheck:
       test: ["CMD", "/yopass-server", "--health-check"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 5s
+
+networks:
+  dokploy-network:
+    external: true
