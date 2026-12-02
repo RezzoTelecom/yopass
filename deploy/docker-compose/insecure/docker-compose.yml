@@ -13,7 +13,7 @@ services:
     image: jhaals/yopass
     restart: always
     ports:
-      - "127.0.0.1:80:80"
+      - "${PUBLISHED_PORT:-127.0.0.1:80}:80"
     environment:
       - DATABASE=redis
       - REDIS=redis://valkey:6379/0
